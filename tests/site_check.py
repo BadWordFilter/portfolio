@@ -209,7 +209,7 @@ def test_filter_hides_from_tab():
         seen = set()
         for _ in range(60):
             page.keyboard.press('Tab')
-            c = page.evaluate("document.activeElement.dataset.case || ''")
+            c = page.evaluate("document.activeElement.closest('#work') ? (document.activeElement.dataset.case || '') : ''")
             if c:
                 seen.add(c)
         assert seen == {'case-dna'}, seen
@@ -220,7 +220,8 @@ def test_work_rows_fit_phone():
         with page_at(w, 844) as (page, errors):
             rows = page.locator('#work .work-row')
             for i in range(rows.count()):
-                assert rows.nth(i).evaluate('e => e.scrollWidth <= e.clientWidth + 1'), (w, i)
+                # no cell runs past its row (the row's ground may reach past it on purpose)
+                assert rows.nth(i).evaluate('e => { const r = e.getBoundingClientRect(); return [...e.children].every(c => getComputedStyle(c).display === "none" || (c.getBoundingClientRect().right <= r.right + 1 && c.scrollWidth <= c.clientWidth + 1)); }'), (w, i)
             for cls in ('work-role', 'work-engine'):
                 assert rows.nth(0).locator(f'.{cls}').evaluate('e => getComputedStyle(e).display') == 'none', (w, cls)
             assert no_sideways_scroll(page)
@@ -236,15 +237,16 @@ def test_rest_sections():
         for sid in ('expertise', 'about', 'archive'):
             h = page.evaluate(f"document.getElementById('{sid}').getBoundingClientRect().height")
             assert any(abs(h - n) <= n * 0.1 for n in (900, 1800)), (sid, h)
-        details = page.locator('#archive details')
-        assert details.count() == 4
-        for i in range(4):
-            details.nth(i).locator('summary').click()
-            assert details.nth(i).get_attribute('open') is not None
-        # opened rows grow the section instead of running under the footer
-        arch_bottom = page.evaluate("document.getElementById('archive').getBoundingClientRect().bottom")
-        foot_top = page.evaluate("document.getElementById('contact').getBoundingClientRect().top")
-        assert arch_bottom <= foot_top + 1, (arch_bottom, foot_top)
+        rows = page.locator('#archive .work-row')
+        assert rows.count() == 4
+        titles = ['도플갱어 마을 탈출', 'MAYHEM', 'Under-Shield', '순천향대학교 G-LAMP 사업단 LAMP 서포터즈']
+        for i, title in enumerate(titles):
+            rows.nth(i).scroll_into_view_if_needed()
+            box = rows.nth(i).bounding_box()
+            page.mouse.click(box['x'] + box['width'] * 0.3, box['y'] + box['height'] / 2)
+            assert page.locator('dialog.project-dialog[open] #case-title').inner_text().strip() == title
+            assert page.locator('dialog.project-dialog[open] .work-links a').count() >= 1
+            page.keyboard.press('Escape')
         assert not errors, errors
 
 

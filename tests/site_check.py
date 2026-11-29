@@ -147,6 +147,83 @@ def test_highlights():
             assert float(el.evaluate('e => getComputedStyle(e).opacity')) == 1
 
 
+WORK_ROWS = [
+    ('01', '사용금지', '팀장 · 프로그래밍', 'Unreal Engine 5.7 · C++', '2026', '개발 중'),
+    ('02', '20 SECONDS AGO', '팀장 · 기획 · 프로그래밍', 'Unity 6 · C#', '2026', '최우수상'),
+    ('03', 'TimeFork', '기획 · 개발', 'Python · Unity', '2026', '우수상'),
+    ('04', 'No Place Like Home', '프로그래밍 · UI/UX 디자인', 'Unity · C#', '2026', 'Steam 출시'),
+    ('05', 'Hack.ing', '프로그래밍 · UI/UX 디자인', 'Unity · C#', '2024', 'STOVE 판매 8위'),
+    ('06', 'PROJECT : GENESIS', '프로그래밍 · UI/UX 디자인', 'Unity · C#', '2023–24', 'Steam · STOVE 출시'),
+    ('07', 'VR Interaction', '인턴 · VR 인터랙션', 'Unity · C#', '2026', '개발 중'),
+    ('08', 'FSM & NPC Performance', '연구', 'Unity · C#', '2025', 'DCS 동상'),
+]
+
+
+def visible_rows(page):
+    return page.locator('#work .work-row:not([hidden])').count()
+
+
+def test_work_table():
+    with page_at(1440) as (page, errors):
+        rows = page.locator('#work .work-row')
+        assert rows.count() == 8
+        for i, cells in enumerate(WORK_ROWS):
+            text = rows.nth(i).inner_text()
+            for c in cells:
+                assert c in text, (i, c, text)
+        assert page.locator('#work .filter-count').inner_text().strip() == '8 projects'
+
+
+def test_filters():
+    with page_at(1440) as (page, errors):
+        for f, n in (('unity', 6), ('unreal', 1), ('research', 2), ('all', 8)):
+            page.locator(f'#work .filter[data-filter="{f}"]').click()
+            assert visible_rows(page) == n, (f, visible_rows(page))
+            assert page.locator('#work .filter-count').inner_text().strip() == f'{n} projects'
+            assert page.locator(f'#work .filter[data-filter="{f}"]').get_attribute('aria-pressed') == 'true'
+
+
+def test_dialog_switch_and_focus():
+    with page_at(1440) as (page, errors):
+        row2 = page.locator('#work .work-row').nth(1)
+        row2.scroll_into_view_if_needed()
+        box = row2.bounding_box()
+        page.mouse.click(box['x'] + box['width'] * 0.15, box['y'] + box['height'] / 2)
+        assert page.locator('dialog.project-dialog[open] #case-title').inner_text().strip() == '20 SECONDS AGO'
+        page.keyboard.press('Escape')
+        assert page.locator('dialog.project-dialog[open]').count() == 0
+        assert page.evaluate("document.activeElement.dataset.case") == 'case-20s'
+        row3 = page.locator('#work .work-row').nth(2)
+        box = row3.bounding_box()
+        page.mouse.click(box['x'] + box['width'] * 0.5, box['y'] + box['height'] / 2)
+        assert page.locator('dialog.project-dialog[open] #case-title').inner_text().strip() == 'TimeFork'
+        page.locator('dialog.project-dialog .dialog-close').click()
+        assert page.evaluate("document.activeElement.dataset.case") == 'case-timefork'
+
+
+def test_filter_hides_from_tab():
+    with page_at(1440) as (page, errors):
+        page.locator('#work .filter[data-filter="unreal"]').click()
+        seen = set()
+        for _ in range(60):
+            page.keyboard.press('Tab')
+            c = page.evaluate("document.activeElement.dataset.case || ''")
+            if c:
+                seen.add(c)
+        assert seen == {'case-dna'}, seen
+
+
+def test_work_rows_fit_phone():
+    for w in (390, 320):
+        with page_at(w, 844) as (page, errors):
+            rows = page.locator('#work .work-row')
+            for i in range(rows.count()):
+                assert rows.nth(i).evaluate('e => e.scrollWidth <= e.clientWidth + 1'), (w, i)
+            for cls in ('work-role', 'work-engine'):
+                assert rows.nth(0).locator(f'.{cls}').evaluate('e => getComputedStyle(e).display') == 'none', (w, cls)
+            assert no_sideways_scroll(page)
+
+
 # ---------------------------------------------------------------- runner
 
 def main(argv):

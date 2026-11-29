@@ -105,7 +105,101 @@
   </section>
 
   <section class="section" id="work" style="--h: 2" aria-labelledby="work-h">
-    <div class="wrap"><h2 id="work-h">Built to be played.</h2></div>
+    <div class="wrap">
+      <div class="section-head--split">
+        <div><h2 id="work-h">Built to be played.</h2><p class="t-lead">실제로 구현하고, 출시하고, 검증한 작품 8개.</p></div>
+        <div class="filters" role="group" aria-label="프로젝트 기술 필터">
+          <button class="filter" type="button" data-filter="all" aria-pressed="true">전체</button>
+          <button class="filter" type="button" data-filter="unity" aria-pressed="false">Unity</button>
+          <button class="filter" type="button" data-filter="unreal" aria-pressed="false">Unreal</button>
+          <button class="filter" type="button" data-filter="research" aria-pressed="false">Research</button>
+          <span class="filter-count" aria-live="polite">8 projects</span>
+        </div>
+      </div>
+      <div class="work-list">
+        <div class="work-head" aria-hidden="true"><span>#</span><span>작품</span><span class="work-role">역할</span><span class="work-engine">엔진</span><span class="work-year">연도</span><span class="work-result">결과</span></div>
+        <article class="work-row" data-tech="unreal">
+          <span class="work-num">01</span>
+          <div class="work-main"><h3 class="work-name">사용금지</h3><p class="work-desc">5인 팀의 팀장·프로그래밍. 학교의 규칙과 이상 현상을 연결하는 1인칭 공포 게임.</p></div>
+          <span class="work-role">팀장 · 프로그래밍</span>
+          <span class="work-engine">Unreal Engine 5.7 · C++</span>
+          <span class="work-year">2026</span>
+          <span class="work-result">개발 중</span>
+          <span class="work-thumb" aria-hidden="true"><img src="img/projects/dna-classroom.webp" alt="" width="1280" height="720" loading="lazy"></span>
+          <button class="work-open" type="button" data-case="case-dna" aria-haspopup="dialog" aria-label="사용금지 자세히 보기"><span aria-hidden="true">↗</span></button>
+        </article>
+        <article class="work-row" data-tech="unity">
+          <span class="work-num">02</span>
+          <div class="work-main"><h3 class="work-name">20 SECONDS AGO</h3><p class="work-desc">20초마다 되감기는 시간, 과거의 나와 함께 오르는 탑. 결정적 시뮬레이션부터 실시간 순위 서버까지 만든 2분 스코어어택.</p></div>
+          <span class="work-role">팀장 · 기획 · 프로그래밍</span>
+          <span class="work-engine">Unity 6 · C#</span>
+          <span class="work-year">2026</span>
+          <span class="work-result">최우수상</span>
+          <span class="work-thumb" aria-hidden="true"><img src="img/projects/twenty-seconds-loop.webp" alt="" width="1280" height="720" loading="lazy"></span>
+          <button class="work-open" type="button" data-case="case-20s" aria-haspopup="dialog" aria-label="20 SECONDS AGO 자세히 보기"><span aria-hidden="true">↗</span></button>
+        </article>
+        <article class="work-row" data-tech="unity research">
+          <span class="work-num">03</span>
+          <div class="work-main"><h3 class="work-name">TimeFork</h3><p class="work-desc">저장하고, 되돌리고, 모든 갈래를 눌러 본다. 버그마다 재현 경로를 남기는 게임·웹 QA 에이전트.</p></div>
+          <span class="work-role">기획 · 개발</span>
+          <span class="work-engine">Python · Unity</span>
+          <span class="work-year">2026</span>
+          <span class="work-result">우수상</span>
+          <span class="work-thumb" aria-hidden="true"><img src="img/projects/timefork-dashboard.webp" alt="" width="1280" height="720" loading="lazy"></span>
+          <button class="work-open" type="button" data-case="case-timefork" aria-haspopup="dialog" aria-label="TimeFork 자세히 보기"><span aria-hidden="true">↗</span></button>
+        </article>
+        <article class="work-row" data-tech="unity">
+          <span class="work-num">04</span>
+          <div class="work-main"><h3 class="work-name">No Place Like Home</h3><p class="work-desc">5일 밤의 생존을 설계하다. 유령 AI 구현부터 출시 후 업데이트까지 이어지는 서바이벌 호러.</p></div>
+          <span class="work-role">프로그래밍 · UI/UX 디자인</span>
+          <span class="work-engine">Unity · C#</span>
+          <span class="work-year">2026</span>
+          <span class="work-result">Steam 출시</span>
+          <span class="work-thumb" aria-hidden="true"><img src="img/projects/nplh-steam.webp" alt="" width="1280" height="720" loading="lazy"></span>
+          <button class="work-open" type="button" data-case="case-nplh" aria-haspopup="dialog" aria-label="No Place Like Home 자세히 보기"><span aria-hidden="true">↗</span></button>
+        </article>
+        <article class="work-row" data-tech="unity">
+          <span class="work-num">05</span>
+          <div class="work-main"><h3 class="work-name">Hack.ing</h3><p class="work-desc">해킹 퍼즐과 탄막 회피의 만남. 개발과 출시를 거쳐 2024년 12월 STOVE 판매량 8위.</p></div>
+          <span class="work-role">프로그래밍 · UI/UX 디자인</span>
+          <span class="work-engine">Unity · C#</span>
+          <span class="work-year">2024</span>
+          <span class="work-result">STOVE 판매 8위</span>
+          <span class="work-thumb" aria-hidden="true"><img src="img/projects/hacking-puzzle.webp" alt="" width="1280" height="720" loading="lazy"></span>
+          <button class="work-open" type="button" data-case="case-hacking" aria-haspopup="dialog" aria-label="Hack.ing 자세히 보기"><span aria-hidden="true">↗</span></button>
+        </article>
+        <article class="work-row" data-tech="unity">
+          <span class="work-num">06</span>
+          <div class="work-main"><h3 class="work-name">PROJECT : GENESIS</h3><p class="work-desc">다양한 기믹을 탐색하는 퍼즐 플랫포머. 오브젝트 동작과 내러티브를 연결하고 스토어에 배포.</p></div>
+          <span class="work-role">프로그래밍 · UI/UX 디자인</span>
+          <span class="work-engine">Unity · C#</span>
+          <span class="work-year">2023–24</span>
+          <span class="work-result">Steam · STOVE 출시</span>
+          <span class="work-thumb" aria-hidden="true"><img src="img/projects/genesis-puzzle.webp" alt="" width="1280" height="720" loading="lazy"></span>
+          <button class="work-open" type="button" data-case="case-genesis" aria-haspopup="dialog" aria-label="PROJECT : GENESIS 자세히 보기"><span aria-hidden="true">↗</span></button>
+        </article>
+        <article class="work-row" data-tech="unity">
+          <span class="work-num">07</span>
+          <div class="work-main"><h3 class="work-name">VR Interaction</h3><p class="work-desc">잡고, 놓고, 진열하는 자연스러운 경험. 인터랙션과 시각적 연출을 분리해 위치 오류를 해결.</p></div>
+          <span class="work-role">인턴 · VR 인터랙션</span>
+          <span class="work-engine">Unity · C#</span>
+          <span class="work-year">2026</span>
+          <span class="work-result">개발 중</span>
+          <span class="work-thumb" aria-hidden="true"></span>
+          <button class="work-open" type="button" data-case="case-crc" aria-haspopup="dialog" aria-label="VR Interaction 자세히 보기"><span aria-hidden="true">↗</span></button>
+        </article>
+        <article class="work-row" data-tech="research">
+          <span class="work-num">08</span>
+          <div class="work-main"><h3 class="work-name">FSM &amp; NPC Performance</h3><p class="work-desc">상태 전이로 구현한 NPC. 개체 수별 FPS 측정을 통해 게임 AI의 성능 변화를 분석.</p></div>
+          <span class="work-role">연구</span>
+          <span class="work-engine">Unity · C#</span>
+          <span class="work-year">2025</span>
+          <span class="work-result">DCS 동상</span>
+          <span class="work-thumb" aria-hidden="true"></span>
+          <button class="work-open" type="button" data-case="case-fsm" aria-haspopup="dialog" aria-label="FSM &amp; NPC Performance 자세히 보기"><span aria-hidden="true">↗</span></button>
+        </article>
+      </div>
+    </div>
   </section>
 
   <section class="section" id="expertise" style="--h: 1" aria-labelledby="expertise-h">

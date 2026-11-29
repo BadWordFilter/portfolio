@@ -42,7 +42,17 @@ export function initDialog(root) {
   });
 }
 
-export function initMotionToggle(root) {}
+export function initMotionToggle(root) {
+  const off = root.documentElement.dataset.motion === 'off';
+  root.querySelectorAll('.motion-button').forEach(button => {
+    button.setAttribute('aria-pressed', String(off));
+    button.textContent = off ? '모션 켜기' : '모션 끄기';
+    button.addEventListener('click', () => {
+      try { off ? localStorage.removeItem('motionOff') : localStorage.setItem('motionOff', '1'); } catch (e) { return; }
+      location.reload();   // the kit mounts its moments once, at load
+    });
+  });
+}
 
 initFilters(document);
 initDialog(document);

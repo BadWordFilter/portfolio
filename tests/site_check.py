@@ -247,6 +247,48 @@ def test_rest_sections():
         assert not errors, errors
 
 
+def _assert_everything_at_rest(page):
+    colours = page.evaluate("[...document.querySelectorAll('#statement .mo-wh__text span, #statement .mo-wh__text strong')].map(e => getComputedStyle(e).color)")
+    assert colours and all(c in (INK, ACCENT) for c in colours), set(colours)
+    steps = page.locator('#highlights .mo-pc__step')
+    for i in range(steps.count()):
+        for el in (steps.nth(i), steps.nth(i).locator('p').first):
+            assert float(el.evaluate('e => getComputedStyle(e).opacity')) == 1, i
+    for sel in ('#top h1', '#top .hero__lead', '#top .hero__stage img'):
+        assert float(page.locator(sel).evaluate('e => getComputedStyle(e).opacity')) == 1, sel
+
+
+def test_motion_off_shows_everything():
+    with page_at(1440, 900, reduced=True) as (page, errors):
+        page.wait_for_timeout(800)
+        _assert_everything_at_rest(page)
+    with page_at(1440, 900) as (page, errors):
+        btn = page.locator('.motion-button')
+        assert btn.get_attribute('aria-pressed') == 'false'
+        btn.click()
+        page.wait_for_load_state('networkidle')
+        page.wait_for_timeout(1200)
+        btn = page.locator('.motion-button')
+        assert btn.get_attribute('aria-pressed') == 'true'
+        assert btn.inner_text().strip() == '모션 켜기'
+        assert page.evaluate("document.documentElement.dataset.motion") == 'off'
+        _assert_everything_at_rest(page)
+        btn.click()
+        page.wait_for_load_state('networkidle')
+        page.wait_for_timeout(600)
+        assert page.locator('.motion-button').get_attribute('aria-pressed') == 'false'
+
+
+def test_no_js_content_visible():
+    with page_at(1440, 900, js=False) as (page, errors):
+        for sel in ('main h1, main h2, footer h2', '#work .work-name', '#statement .mo-wh__text', '#highlights .mo-pc__step'):
+            loc = page.locator(sel)
+            assert loc.count() > 0, sel
+            for i in range(loc.count()):
+                st = loc.nth(i).evaluate('e => [getComputedStyle(e).opacity, getComputedStyle(e).visibility]')
+                assert st == ['1', 'visible'], (sel, i, st)
+
+
 # ---------------------------------------------------------------- runner
 
 def main(argv):

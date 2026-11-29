@@ -101,3 +101,6 @@
 main > #archive { height: auto; min-height: 100vh; min-height: 100svh; }
 main > #archive > .wrap { height: auto; }
 .footer__legal .socials { display: flex; gap: var(--s-5); }
+.motion-button { min-height: 44px; padding: 0 var(--s-4); border: 1px solid var(--line); border-radius: 999px;
+                 background: transparent; color: var(--ink); font: 500 var(--t-small)/1 var(--font-text); cursor: pointer; }
+.motion-button[aria-pressed="true"] { border-color: var(--p-accent); color: var(--p-accent); }

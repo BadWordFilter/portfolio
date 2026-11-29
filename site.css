@@ -38,9 +38,9 @@
 .work-row { position: relative; display: grid; align-items: center; column-gap: var(--s-6); padding: var(--s-2) 0;
             grid-template-columns: minmax(0, 1fr) 8rem 15rem; }
 .work-row::before { content: ""; position: absolute; inset: 0 calc(-1 * var(--s-3)); z-index: -1; border-radius: var(--r-md, 12px);
-                    background: var(--p-surface); transition: background-color 200ms ease; }
+                    background: transparent; transition: background-color 200ms ease; }
 .work-row[hidden] { display: none; }
-.work-row:hover::before { background: #1a1a1a; }
+.work-row:hover::before { background: var(--p-surface); }
 .work-row:focus-within::before { outline: 2px solid var(--p-accent); outline-offset: 2px; }
 .work-main { grid-area: 1 / 1; }   /* shares its cell with the open button, so the other cells keep their columns */
 .work-num { display: block; margin-bottom: var(--s-1); font: 400 11px/1.4 var(--font-mono); color: var(--muted); }
@@ -71,7 +71,7 @@
   .work-desc, .work-meta .m-role, .work-meta .m-engine { display: none; }
   .work-meta { margin-top: 2px; }
   .work-meta > span + span::before { content: none; }
-  #work { --h: 1; }
+  #work { --h: 1 !important; }   /* the inline --h: 2 is for 1440; a phone list grows from one screen */
 }
 #work .section-head--split > .filters { display: flex; max-width: none; flex-direction: row; justify-content: flex-end; align-self: end; }
 @media (max-width: 640px) { #work .section-head--split > .filters { justify-content: flex-start; } }
@@ -88,7 +88,7 @@
 .dialog-content .work-links { display: flex; flex-wrap: wrap; gap: var(--s-4); margin-top: var(--s-5); }
 
 /* expertise: each card carries a picture of the work it names */
-.card__pic { aspect-ratio: 5 / 2; overflow: hidden; }
+.card > .panel.card__pic { aspect-ratio: auto; flex: 0 0 120px; height: 120px; max-height: 120px; min-height: 0; overflow: hidden; }
 .card__pic img { width: 100%; height: 100%; object-fit: cover; }
 .footer__legal .socials { display: flex; gap: var(--s-5); }
 .motion-button { min-height: 44px; padding: 0 var(--s-4); border: 1px solid var(--line); border-radius: 999px;
@@ -115,3 +115,11 @@
   #top .hero__stage { flex: 1 1 0; min-height: 0; }
   #top .hero__stage img { width: 100%; height: 100%; object-fit: cover; }
 }
+
+/* archive: one screen at 1440 with four rows, so its pictures are smaller than the work list's */
+.archive-list .work-row { grid-template-columns: minmax(0, 1fr) 8rem 11rem; }
+@media (max-width: 640px) {
+  .archive-list .work-row { grid-template-columns: minmax(0, 1fr) 6.5rem; }
+  .card > .card__pic { display: none; }
+}
+@media (max-width: 640px) { .archive-list .work-desc { display: block; } }

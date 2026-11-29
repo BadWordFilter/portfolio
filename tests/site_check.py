@@ -97,6 +97,27 @@ def test_hero():
             assert stage_text == '', stage_text
 
 
+ACCENT = 'rgb(147, 241, 247)'
+INK = 'rgb(255, 255, 255)'
+
+
+def test_statement():
+    with page_at(1440) as (page, errors):
+        sec = page.locator('#statement')
+        assert sec.get_attribute('data-moment') == 'word-highlight'
+        assert page.locator('#statement h2').count() == 1
+        text = page.locator('#statement .mo-wh__text').inner_text()
+        n_words = len(text.split())
+        assert 12 <= n_words <= 40, n_words
+        assert page.locator('#statement .mo-wh__text strong').inner_text().strip() == '끝까지'
+        # scroll so the statement crosses the middle of the screen, then the accent word is lit
+        page.evaluate("document.getElementById('statement').scrollIntoView({block: 'start'})")
+        page.mouse.wheel(0, 300)
+        page.wait_for_timeout(1200)
+        colour = page.evaluate("getComputedStyle(document.querySelector('#statement .mo-wh__text strong').querySelector('span') || document.querySelector('#statement .mo-wh__text strong')).color")
+        assert colour == ACCENT, colour
+
+
 # ---------------------------------------------------------------- runner
 
 def main(argv):

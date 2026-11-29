@@ -224,6 +224,29 @@ def test_work_rows_fit_phone():
             assert no_sideways_scroll(page)
 
 
+def test_rest_sections():
+    with page_at(1440, 900) as (page, errors):
+        cards = page.locator('#expertise .card')
+        assert cards.count() == 3
+        assert 'TimeFork' in cards.nth(1).inner_text()
+        assert page.locator('#about img[src$="profile.jpg"]').count() == 1
+        assert page.locator('#about .timeline-row').count() == 4
+        for sid in ('expertise', 'about', 'archive'):
+            h = page.evaluate(f"document.getElementById('{sid}').getBoundingClientRect().height")
+            assert any(abs(h - n) <= n * 0.1 for n in (900, 1800)), (sid, h)
+        details = page.locator('#archive details')
+        assert details.count() == 4
+        for i in range(4):
+            details.nth(i).locator('summary').click()
+            assert details.nth(i).get_attribute('open') is not None
+        # opened rows grow the section instead of running under the footer
+        arch_bottom = page.evaluate("document.getElementById('archive').getBoundingClientRect().bottom")
+        foot_top = page.evaluate("document.getElementById('contact').getBoundingClientRect().top")
+        assert arch_bottom <= foot_top + 1, (arch_bottom, foot_top)
+        assert page.locator('#contact a[href="mailto:contact@hakjulee.com"]').count() >= 1
+        assert not errors, errors
+
+
 # ---------------------------------------------------------------- runner
 
 def main(argv):

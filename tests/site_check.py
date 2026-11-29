@@ -78,6 +78,25 @@ def test_shell():
         assert no_sideways_scroll(page)
 
 
+def test_hero():
+    for w, h in ((1440, 900), (390, 844)):
+        with page_at(w, h) as (page, errors):
+            hero_h = page.evaluate("document.getElementById('top').getBoundingClientRect().height")
+            next_top = page.evaluate("document.getElementById('statement').getBoundingClientRect().top")
+            assert hero_h >= h - 1, (w, hero_h)
+            assert next_top >= h - 1, (w, next_top)
+            h1 = page.locator('#top h1').inner_text()
+            assert '이학주' in h1 and '게임 개발자' in h1, h1
+            btns = page.locator('#top a.btn')
+            assert btns.count() == 2
+            assert [btns.nth(i).inner_text().strip() for i in range(2)] == ['작품 보기', '연락하기']
+            assert [btns.nth(i).get_attribute('href') for i in range(2)] == ['#work', '#contact']
+            stage_imgs = page.locator('#top .hero__stage img')
+            assert stage_imgs.count() >= 1
+            stage_text = page.evaluate("document.querySelector('#top .hero__stage').innerText.trim()")
+            assert stage_text == '', stage_text
+
+
 # ---------------------------------------------------------------- runner
 
 def main(argv):

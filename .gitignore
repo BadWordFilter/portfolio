@@ -1,0 +1,6 @@
+.qa/
+node_modules/
+*.log
+.superpowers/
+.taste-skill/
+tests/shots/

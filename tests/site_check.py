@@ -313,6 +313,43 @@ def test_contact_copies_email():
         assert no_sideways_scroll(page)
 
 
+def test_dialog_styled():
+    for w, h in ((1440, 900), (390, 844)):
+        with page_at(w, h) as (page, errors):
+            page.locator('#work .work-row').nth(1).locator('.work-open').evaluate('b => b.click()')
+            dlg = page.locator('dialog.project-dialog[open]')
+            assert dlg.count() == 1
+            bg = dlg.evaluate('d => getComputedStyle(d).backgroundColor')
+            assert bg not in ('rgb(255, 255, 255)', 'rgba(0, 0, 0, 0)'), bg
+            box = dlg.bounding_box()
+            assert box['x'] >= 0 and box['x'] + box['width'] <= w and box['height'] <= h, (w, box)
+            img = dlg.locator('img').first.bounding_box()
+            assert img['x'] >= box['x'] and img['x'] + img['width'] <= box['x'] + box['width'] + 1, (w, img)
+            close = dlg.locator('.dialog-close').bounding_box()
+            assert close['width'] >= 44 and close['height'] >= 44, close
+            assert page.evaluate("getComputedStyle(document.documentElement).overflow") == 'hidden'
+
+
+def test_row_focus_ring_phone():
+    with page_at(390, 844) as (page, errors):
+        page.locator('#work .filter[data-filter="research"]').focus()
+        for _ in range(6):
+            page.keyboard.press('Tab')
+            if page.evaluate("!!document.activeElement.dataset.case"):
+                break
+        assert page.evaluate("!!document.activeElement.dataset.case")
+        ring = page.evaluate("getComputedStyle(document.activeElement.closest('.work-row')).outlineStyle")
+        assert ring == 'solid', ring
+
+
+def test_cards_fit_320():
+    with page_at(320, 700) as (page, errors):
+        cards = page.locator('#expertise .card')
+        for i in range(cards.count()):
+            ok = cards.nth(i).evaluate('c => { const r = c.getBoundingClientRect(); return [...c.querySelectorAll("*")].every(e => e.getBoundingClientRect().right <= r.right + 1); }')
+            assert ok, i
+
+
 # ---------------------------------------------------------------- runner
 
 def main(argv):

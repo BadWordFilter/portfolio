@@ -27,13 +27,15 @@ def _get_browser():
 
 
 @contextmanager
-def page_at(width, height=900, reduced=False, js=True):
+def page_at(width, height=900, reduced=False, js=True, clipboard=False):
     """Open the site at a viewport; yields (page, errors) where errors collects console/page/HTTP errors."""
     ctx = _get_browser().new_context(
         viewport={'width': width, 'height': height},
         reduced_motion='reduce' if reduced else 'no-preference',
         java_script_enabled=js,
     )
+    if clipboard:
+        ctx.grant_permissions(['clipboard-read', 'clipboard-write'], origin=URL.rstrip('/'))
     page = ctx.new_page()
     errors = []
     page.on('console', lambda m: m.type == 'error' and errors.append(f'console: {m.text}'))
@@ -243,7 +245,6 @@ def test_rest_sections():
         arch_bottom = page.evaluate("document.getElementById('archive').getBoundingClientRect().bottom")
         foot_top = page.evaluate("document.getElementById('contact').getBoundingClientRect().top")
         assert arch_bottom <= foot_top + 1, (arch_bottom, foot_top)
-        assert page.locator('#contact a[href="mailto:contact@hakjulee.com"]').count() >= 1
         assert not errors, errors
 
 
@@ -287,6 +288,27 @@ def test_no_js_content_visible():
             for i in range(loc.count()):
                 st = loc.nth(i).evaluate('e => [getComputedStyle(e).opacity, getComputedStyle(e).visibility]')
                 assert st == ['1', 'visible'], (sel, i, st)
+
+
+MAIL = 'contact@hakjulee.com'
+
+
+def test_contact_copies_email():
+    with page_at(1440, 900, clipboard=True) as (page, errors):
+        assert '메일 보내기' not in page.locator('#contact').inner_text()
+        copy = page.locator('#contact .copy-mail')
+        assert copy.count() == 1
+        assert MAIL in copy.inner_text()
+        copy.scroll_into_view_if_needed()
+        copy.click()
+        assert page.evaluate('navigator.clipboard.readText()') == MAIL
+        assert '복사됨' in page.locator('#contact .copy-status').inner_text()
+        assert not errors, errors
+    with page_at(390, 844, clipboard=True) as (page, errors):
+        copy = page.locator('#contact .copy-mail')
+        copy.scroll_into_view_if_needed()
+        assert copy.bounding_box()['height'] >= 44
+        assert no_sideways_scroll(page)
 
 
 # ---------------------------------------------------------------- runner

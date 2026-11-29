@@ -281,7 +281,13 @@ try { if (localStorage.getItem('motionOff') === '1') {
     <div class="closing__cta close--word">
       <div class="section-head--split">
         <div><h2 id="close-h">Let's make it playable.</h2><p class="t-lead">게임 개발과 새로운 협업 이야기를 기다립니다.</p></div>
-        <a class="btn btn--primary" href="mailto:contact@hakjulee.com">메일 보내기<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+        <div class="copy-wrap">
+          <button class="copy-mail" type="button" data-copy="contact@hakjulee.com" aria-describedby="copy-status">
+            <span class="copy-mail__addr">contact@hakjulee.com</span>
+            <span class="copy-mail__icon" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
+          </button>
+          <p class="copy-status" id="copy-status" role="status" aria-live="polite">누르면 메일 주소가 복사됩니다</p>
+        </div>
       </div>
       <p class="close__word" aria-hidden="true">HAKJU LEE</p>
     </div>

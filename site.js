@@ -54,6 +54,30 @@ export function initMotionToggle(root) {
   });
 }
 
+export function initCopyMail(root) {
+  root.querySelectorAll('.copy-mail').forEach(button => {
+    const status = root.getElementById(button.getAttribute('aria-describedby'));
+    const idle = status?.textContent;
+    let timer;
+    button.addEventListener('click', async () => {
+      const text = button.dataset.copy;
+      let ok = false;
+      try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+        const area = Object.assign(root.createElement('textarea'), { value: text });   // older browsers, http
+        area.setAttribute('readonly', ''); area.style.cssText = 'position:fixed;opacity:0';
+        root.body.append(area); area.select();
+        try { ok = root.execCommand('copy'); } catch (e2) { ok = false; }
+        area.remove();
+      }
+      button.classList.toggle('is-copied', ok);
+      if (status) status.textContent = ok ? '복사됨 · 메일 주소를 붙여 넣으세요' : `복사하지 못했어요 · ${text}`;
+      clearTimeout(timer);
+      timer = setTimeout(() => { button.classList.remove('is-copied'); if (status) status.textContent = idle; }, 2400);
+    });
+  });
+}
+
 initFilters(document);
 initDialog(document);
 initMotionToggle(document);
+initCopyMail(document);

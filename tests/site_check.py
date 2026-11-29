@@ -60,6 +60,24 @@ def test_page_loads():
         assert not broken, broken
 
 
+SECTION_IDS = ['top', 'statement', 'highlights', 'work', 'expertise', 'about', 'archive', 'contact']
+
+
+def test_shell():
+    with page_at(1440) as (page, errors):
+        assert page.evaluate("document.documentElement.lang") == 'ko'
+        assert page.evaluate("document.documentElement.dataset.type") == 'software'
+        assert page.locator('meta[name="site-kind"][content="gaming"]').count() == 1
+        assert page.locator('meta[name="page-type"][content="software"]').count() == 1
+        ids = page.evaluate("[...document.querySelectorAll('section[id], footer[id]')].map(e => e.id)")
+        assert [i for i in ids if i in SECTION_IDS] == SECTION_IDS, ids
+        for href in ('#work', '#about', '#contact'):
+            assert page.locator(f'header.nav a[href="{href}"]').count() >= 1, href
+        assert no_sideways_scroll(page)
+    with page_at(320, 700) as (page, errors):
+        assert no_sideways_scroll(page)
+
+
 # ---------------------------------------------------------------- runner
 
 def main(argv):

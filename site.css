@@ -1,0 +1,21 @@
+/* hakjulee.com — page CSS on top of the taste-skill kit (assets/).
+   :root block printed by: start.mjs css --page gaming --palette candy-on-black --type sora --radius soft
+   Hangul: every stack ends in Pretendard so Korean never falls back to a system or mono face. */
+:root {
+  --p-bg: #000000; --p-surface: #0d0d0d; --p-ink: #ffffff; --p-muted: #999999;
+  --p-accent: #93f1f7; --p-accent-ink: #000000; --p-action: #93f1f7; --p-action-ink: #000000;
+  --p-inv-bg: #9ae187; --p-inv-surface: #8bcc7a; --p-inv-ink: #000000; --p-inv-muted: #24391e;
+  --p-inv-accent: #000000; --p-inv-accent-ink: #9ae187; --p-inv-action: #000000; --p-inv-action-ink: #9ae187;
+  --font-display: "Sora", "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  --font-text: "Figtree", "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  --font-mono: "Martian Mono", "Pretendard Variable", Pretendard, ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.045em;
+  --ly-scale: 0.9;
+}
+
+:lang(ko) { word-break: keep-all; }
+
+/* the closing name is 9 characters (the kit sizes it for 8): scale it to the viewport so it fits at 320 */
+.close__word { font-size: clamp(40px, 14vw, 200px); }

@@ -222,7 +222,7 @@ def test_work_rows_fit_phone():
             for i in range(rows.count()):
                 # no cell runs past its row (the row's ground may reach past it on purpose)
                 assert rows.nth(i).evaluate('e => { const r = e.getBoundingClientRect(); return [...e.children].every(c => getComputedStyle(c).display === "none" || (c.getBoundingClientRect().right <= r.right + 1 && c.scrollWidth <= c.clientWidth + 1)); }'), (w, i)
-            for cls in ('work-role', 'work-engine'):
+            for cls in ('m-role', 'm-engine'):
                 assert rows.nth(0).locator(f'.{cls}').evaluate('e => getComputedStyle(e).display') == 'none', (w, cls)
             assert no_sideways_scroll(page)
 

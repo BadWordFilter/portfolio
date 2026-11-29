@@ -118,6 +118,35 @@ def test_statement():
         assert colour == ACCENT, colour
 
 
+def test_highlights():
+    with page_at(1440, 900) as (page, errors):
+        sec = page.locator('#highlights')
+        assert sec.get_attribute('data-moment') == 'pinned-chapters'
+        assert '--h: 2' in (sec.get_attribute('style') or '')
+        steps = page.locator('#highlights .mo-pc__step')
+        assert steps.count() == 3
+        assert [steps.nth(i).locator('.hl-big').inner_text().strip() for i in range(3)] == ['최우수상', '3', '우수상']
+        assert [steps.nth(i).locator('h3').inner_text().strip() for i in range(3)] == ['만든다', '출시한다', '검증한다']
+        assert steps.nth(0).locator('.hl-big').evaluate('e => getComputedStyle(e).color') == ACCENT
+        # moment.js moves each step's figure into the shared .mo-pc__visuals frame
+        assert page.locator('#highlights img').count() == 3
+        # the stage holds still while the section scrolls
+        top = page.evaluate("document.getElementById('highlights').offsetTop")
+        tops = []
+        for dy in (100, 400, 700):
+            page.evaluate(f'window.scrollTo(0, {top} + {dy})')
+            page.wait_for_timeout(500)
+            tops.append(page.evaluate("document.querySelector('#highlights .mo-pc__grid').getBoundingClientRect().top"))
+        assert max(tops) - min(tops) <= 2, tops
+        assert not errors, errors
+    with page_at(390, 844) as (page, errors):
+        for i in range(3):
+            el = page.locator('#highlights .mo-pc__step').nth(i)
+            el.scroll_into_view_if_needed()
+            assert el.is_visible()
+            assert float(el.evaluate('e => getComputedStyle(e).opacity')) == 1
+
+
 # ---------------------------------------------------------------- runner
 
 def main(argv):

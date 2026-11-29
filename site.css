@@ -19,3 +19,7 @@
 
 /* the closing name is 9 characters (the kit sizes it for 8): scale it to the viewport so it fits at 320 */
 .close__word { font-size: clamp(40px, 14vw, 200px); }
+
+/* highlights: the one loud spot on the page (spec §6.3): a giant word or number per step, in the accent */
+#highlights .hl-big { font: 500 clamp(64px, 9vw, 150px)/.9 var(--font-display); letter-spacing: var(--display-tracking-xl);
+          color: var(--p-accent); margin: 0 0 .15em; }

@@ -1,4 +1,4 @@
-"""Browser checks for hakjulee.com.
+"""Browser checks for hakjulee.com (Monolith design: docs/superpowers/specs/2026-12-01-portfolio-monolith-design.md).
 
 Run with the static server up (launch.json "portfolio-static", port 8765):
     python -I tests/site_check.py            # every test
@@ -55,6 +55,10 @@ def no_sideways_scroll(page):
 
 # ---------------------------------------------------------------- tests
 
+INK = 'rgb(236, 230, 218)'
+DIM_MAX = 200   # a dimmed statement word: every channel well under the ink's
+
+
 def test_page_loads():
     with page_at(1440) as (page, errors):
         broken = page.evaluate("[...document.images].filter(i => i.complete && i.naturalWidth === 0 && i.loading !== 'lazy').map(i => i.src)")
@@ -68,85 +72,58 @@ SECTION_IDS = ['top', 'statement', 'highlights', 'work', 'expertise', 'about', '
 def test_shell():
     with page_at(1440) as (page, errors):
         assert page.evaluate("document.documentElement.lang") == 'ko'
-        assert page.evaluate("document.documentElement.dataset.type") == 'software'
-        assert page.locator('meta[name="site-kind"][content="gaming"]').count() == 1
-        assert page.locator('meta[name="page-type"][content="software"]').count() == 1
         ids = page.evaluate("[...document.querySelectorAll('section[id], footer[id]')].map(e => e.id)")
         assert [i for i in ids if i in SECTION_IDS] == SECTION_IDS, ids
         for href in ('#work', '#about', '#contact'):
             assert page.locator(f'header.nav a[href="{href}"]').count() >= 1, href
-        assert no_sideways_scroll(page)
-    with page_at(320, 700) as (page, errors):
+        assert page.evaluate("getComputedStyle(document.body).backgroundColor") == 'rgb(12, 11, 9)'
         assert no_sideways_scroll(page)
 
 
 def test_hero():
     for w, h in ((1440, 900), (390, 844)):
         with page_at(w, h) as (page, errors):
-            hero_h = page.evaluate("document.getElementById('top').getBoundingClientRect().height")
-            next_top = page.evaluate("document.getElementById('statement').getBoundingClientRect().top")
-            assert hero_h >= h - 1, (w, hero_h)
-            assert next_top >= h - 1, (w, next_top)
-            h1 = page.locator('#top h1').inner_text()
-            assert '이학주' in h1 and '게임 개발자' in h1, h1
-            btns = page.locator('#top a.btn')
-            assert btns.count() == 2
-            assert [btns.nth(i).inner_text().strip() for i in range(2)] == ['작품 보기', '연락하기']
-            assert [btns.nth(i).get_attribute('href') for i in range(2)] == ['#work', '#contact']
-            stage_imgs = page.locator('#top .hero__stage img')
-            assert stage_imgs.count() >= 1
-            stage_text = page.evaluate("document.querySelector('#top .hero__stage').innerText.trim()")
-            assert stage_text == '', stage_text
+            first = page.evaluate("document.querySelector('#top .hero-screen').getBoundingClientRect().height")
+            assert abs(first - h) <= 1, (w, first)
+            name = page.locator('#top h1')
+            assert 'Hakju' in name.inner_text() and 'Lee' in name.inner_text()
+            nb = name.bounding_box()
+            assert nb['y'] + nb['height'] <= h + 1 and nb['x'] + nb['width'] <= w + 1, (w, nb)
+            assert '게임 개발자' in page.locator('#top .hero-lead').inner_text()
+            links = page.locator('#top .hero-links a')
+            assert [links.nth(i).get_attribute('href') for i in range(links.count())] == ['#work', '#contact']
+            assert page.locator('#top .hero-strip img').count() == 1
+            assert no_sideways_scroll(page)
 
 
-ACCENT = 'rgb(147, 241, 247)'
-INK = 'rgb(255, 255, 255)'
+def _word_colours(page):
+    return page.evaluate("[...document.querySelectorAll('#statement .statement-text .w')].map(e => getComputedStyle(e).color)")
+
+
+def _dim(c):
+    nums = [int(x) for x in c[c.index('(') + 1:c.index(')')].split(',')[:3]]
+    return max(nums) < DIM_MAX
 
 
 def test_statement():
     with page_at(1440) as (page, errors):
-        sec = page.locator('#statement')
-        assert sec.get_attribute('data-moment') == 'word-highlight'
-        assert page.locator('#statement h2').count() == 1
-        text = page.locator('#statement .mo-wh__text').inner_text()
-        n_words = len(text.split())
-        assert 12 <= n_words <= 40, n_words
-        assert page.locator('#statement .mo-wh__text strong').inner_text().strip() == '끝까지'
-        # scroll so the statement crosses the middle of the screen, then the accent word is lit
+        words = page.locator('#statement .statement-text .w')
+        assert 12 <= words.count() <= 40, words.count()
+        page.wait_for_timeout(300)
+        assert _dim(_word_colours(page)[-1])          # before it is read, the end of the line is dim
         page.evaluate("document.getElementById('statement').scrollIntoView({block: 'start'})")
-        page.mouse.wheel(0, 300)
-        page.wait_for_timeout(1200)
-        colour = page.evaluate("getComputedStyle(document.querySelector('#statement .mo-wh__text strong').querySelector('span') || document.querySelector('#statement .mo-wh__text strong')).color")
-        assert colour == ACCENT, colour
+        page.mouse.wheel(0, 200)
+        page.wait_for_timeout(900)
+        assert _word_colours(page)[0] == INK           # read words turn to ink
 
 
 def test_highlights():
     with page_at(1440, 900) as (page, errors):
-        sec = page.locator('#highlights')
-        assert sec.get_attribute('data-moment') == 'pinned-chapters'
-        assert '--h: 2' in (sec.get_attribute('style') or '')
-        steps = page.locator('#highlights .mo-pc__step')
-        assert steps.count() == 3
-        assert [steps.nth(i).locator('.hl-big').inner_text().strip() for i in range(3)] == ['최우수상', '3', '우수상']
-        assert [steps.nth(i).locator('h3').inner_text().strip() for i in range(3)] == ['만든다', '출시한다', '검증한다']
-        assert steps.nth(0).locator('.hl-big').evaluate('e => getComputedStyle(e).color') == ACCENT
-        # moment.js moves each step's figure into the shared .mo-pc__visuals frame
-        assert page.locator('#highlights img').count() == 3
-        # the stage holds still while the section scrolls
-        top = page.evaluate("document.getElementById('highlights').offsetTop")
-        tops = []
-        for dy in (100, 400, 700):
-            page.evaluate(f'window.scrollTo(0, {top} + {dy})')
-            page.wait_for_timeout(500)
-            tops.append(page.evaluate("document.querySelector('#highlights .mo-pc__grid').getBoundingClientRect().top"))
-        assert max(tops) - min(tops) <= 2, tops
-        assert not errors, errors
-    with page_at(390, 844) as (page, errors):
-        for i in range(3):
-            el = page.locator('#highlights .mo-pc__step').nth(i)
-            el.scroll_into_view_if_needed()
-            assert el.is_visible()
-            assert float(el.evaluate('e => getComputedStyle(e).opacity')) == 1
+        items = page.locator('#highlights .ledger-item')
+        assert items.count() == 3
+        assert [items.nth(i).locator('.ledger-big').inner_text().strip() for i in range(3)] == ['최우수상', '03', '우수상']
+        sizes = [items.nth(i).locator('.ledger-big').evaluate('e => parseFloat(getComputedStyle(e).fontSize)') for i in range(3)]
+        assert min(sizes) >= 56, sizes
 
 
 WORK_ROWS = [
@@ -162,12 +139,12 @@ WORK_ROWS = [
 
 
 def visible_rows(page):
-    return page.locator('#work .work-row:not([hidden])').count()
+    return page.locator('#work .entry:not([hidden])').count()
 
 
-def test_work_table():
+def test_work_entries():
     with page_at(1440) as (page, errors):
-        rows = page.locator('#work .work-row')
+        rows = page.locator('#work .entry')
         assert rows.count() == 8
         for i, cells in enumerate(WORK_ROWS):
             text = rows.nth(i).inner_text()
@@ -187,17 +164,18 @@ def test_filters():
 
 def test_dialog_switch_and_focus():
     with page_at(1440) as (page, errors):
-        row2 = page.locator('#work .work-row').nth(1)
+        row2 = page.locator('#work .entry').nth(1)
         row2.scroll_into_view_if_needed()
         box = row2.bounding_box()
-        page.mouse.click(box['x'] + box['width'] * 0.15, box['y'] + box['height'] / 2)
+        page.mouse.click(box['x'] + box['width'] * 0.2, box['y'] + 40)
         assert page.locator('dialog.project-dialog[open] #case-title').inner_text().strip() == '20 SECONDS AGO'
         page.keyboard.press('Escape')
         assert page.locator('dialog.project-dialog[open]').count() == 0
         assert page.evaluate("document.activeElement.dataset.case") == 'case-20s'
-        row3 = page.locator('#work .work-row').nth(2)
+        row3 = page.locator('#work .entry').nth(2)
+        row3.scroll_into_view_if_needed()
         box = row3.bounding_box()
-        page.mouse.click(box['x'] + box['width'] * 0.5, box['y'] + box['height'] / 2)
+        page.mouse.click(box['x'] + box['width'] * 0.8, box['y'] + box['height'] / 2)
         assert page.locator('dialog.project-dialog[open] #case-title').inner_text().strip() == 'TimeFork'
         page.locator('dialog.project-dialog .dialog-close').click()
         assert page.evaluate("document.activeElement.dataset.case") == 'case-timefork'
@@ -207,7 +185,7 @@ def test_filter_hides_from_tab():
     with page_at(1440) as (page, errors):
         page.locator('#work .filter[data-filter="unreal"]').click()
         seen = set()
-        for _ in range(60):
+        for _ in range(40):
             page.keyboard.press('Tab')
             c = page.evaluate("document.activeElement.closest('#work') ? (document.activeElement.dataset.case || '') : ''")
             if c:
@@ -215,31 +193,24 @@ def test_filter_hides_from_tab():
         assert seen == {'case-dna'}, seen
 
 
-def test_work_rows_fit_phone():
+def test_narrow_screens_fit():
     for w in (390, 320):
         with page_at(w, 844) as (page, errors):
-            rows = page.locator('#work .work-row')
-            for i in range(rows.count()):
-                # no cell runs past its row (the row's ground may reach past it on purpose)
-                assert rows.nth(i).evaluate('e => { const r = e.getBoundingClientRect(); return [...e.children].every(c => getComputedStyle(c).display === "none" || (c.getBoundingClientRect().right <= r.right + 1 && c.scrollWidth <= c.clientWidth + 1)); }'), (w, i)
-            for cls in ('m-role', 'm-engine'):
-                assert rows.nth(0).locator(f'.{cls}').evaluate('e => getComputedStyle(e).display') == 'none', (w, cls)
             assert no_sideways_scroll(page)
+            over = page.evaluate("[...document.querySelectorAll('main *, footer *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > innerWidth + 1 && getComputedStyle(e).position !== 'fixed' && !e.closest('.hero-name'); }).slice(0, 5).map(e => e.tagName + '.' + e.className)")
+            assert not over, (w, over)
 
 
 def test_rest_sections():
     with page_at(1440, 900) as (page, errors):
-        cards = page.locator('#expertise .card')
-        assert cards.count() == 3
-        assert 'TimeFork' in cards.nth(1).inner_text()
+        items = page.locator('#expertise .expertise-item')
+        assert items.count() == 3
+        assert 'TimeFork' in items.nth(1).inner_text()
         assert page.locator('#about img[src$="profile.jpg"]').count() == 1
         assert page.locator('#about .timeline-row').count() == 4
-        for sid in ('expertise', 'about', 'archive'):
-            h = page.evaluate(f"document.getElementById('{sid}').getBoundingClientRect().height")
-            assert any(abs(h - n) <= n * 0.1 for n in (900, 1800)), (sid, h)
-        rows = page.locator('#archive .work-row')
-        assert rows.count() == 4
-        titles = ['도플갱어 마을 탈출', 'MAYHEM', 'Under-Shield', '순천향대학교 G-LAMP 사업단 LAMP 서포터즈']
+        rows = page.locator('#archive .archive-row')
+        titles = ['도플갱어 마을 탈출', 'MAYHEM', 'Under-Shield', '순천향대학교 G-LAMP 사업단 LAMP 서포터즈', '제20회 캡스톤디자인 경진대회']
+        assert rows.count() == len(titles)
         for i, title in enumerate(titles):
             rows.nth(i).scroll_into_view_if_needed()
             box = rows.nth(i).bounding_box()
@@ -251,14 +222,10 @@ def test_rest_sections():
 
 
 def _assert_everything_at_rest(page):
-    colours = page.evaluate("[...document.querySelectorAll('#statement .mo-wh__text span, #statement .mo-wh__text strong')].map(e => getComputedStyle(e).color)")
-    assert colours and all(c in (INK, ACCENT) for c in colours), set(colours)
-    steps = page.locator('#highlights .mo-pc__step')
-    for i in range(steps.count()):
-        for el in (steps.nth(i), steps.nth(i).locator('p').first):
-            assert float(el.evaluate('e => getComputedStyle(e).opacity')) == 1, i
-    for sel in ('#top h1', '#top .hero__lead', '#top .hero__stage img'):
-        assert float(page.locator(sel).evaluate('e => getComputedStyle(e).opacity')) == 1, sel
+    cols = _word_colours(page)
+    assert cols and all(c == INK for c in cols), set(cols)
+    for sel in ('#top h1', '#top .hero-lead', '#top .hero-strip img', '#work .entry img'):
+        assert float(page.locator(sel).first.evaluate('e => getComputedStyle(e).opacity')) == 1, sel
 
 
 def test_motion_off_shows_everything():
@@ -270,7 +237,7 @@ def test_motion_off_shows_everything():
         assert btn.get_attribute('aria-pressed') == 'false'
         btn.click()
         page.wait_for_load_state('networkidle')
-        page.wait_for_timeout(1200)
+        page.wait_for_timeout(1000)
         btn = page.locator('.motion-button')
         assert btn.get_attribute('aria-pressed') == 'true'
         assert btn.inner_text().strip() == '모션 켜기'
@@ -284,7 +251,7 @@ def test_motion_off_shows_everything():
 
 def test_no_js_content_visible():
     with page_at(1440, 900, js=False) as (page, errors):
-        for sel in ('main h1, main h2, footer h2', '#work .work-name', '#statement .mo-wh__text', '#highlights .mo-pc__step'):
+        for sel in ('main h1, main h2, footer h2', '#work .entry-title', '#statement .statement-text', '#work .entry img'):
             loc = page.locator(sel)
             assert loc.count() > 0, sel
             for i in range(loc.count()):
@@ -297,7 +264,6 @@ MAIL = 'contact@hakjulee.com'
 
 def test_contact_copies_email():
     with page_at(1440, 900, clipboard=True) as (page, errors):
-        assert '메일 보내기' not in page.locator('#contact').inner_text()
         copy = page.locator('#contact .copy-mail')
         assert copy.count() == 1
         assert MAIL in copy.inner_text()
@@ -316,7 +282,7 @@ def test_contact_copies_email():
 def test_dialog_styled():
     for w, h in ((1440, 900), (390, 844)):
         with page_at(w, h) as (page, errors):
-            page.locator('#work .work-row').nth(1).locator('.work-open').evaluate('b => b.click()')
+            page.locator('#work .entry').nth(1).locator('.entry-open').evaluate('b => b.click()')
             dlg = page.locator('dialog.project-dialog[open]')
             assert dlg.count() == 1
             bg = dlg.evaluate('d => getComputedStyle(d).backgroundColor')
@@ -330,24 +296,17 @@ def test_dialog_styled():
             assert page.evaluate("getComputedStyle(document.documentElement).overflow") == 'hidden'
 
 
-def test_row_focus_ring_phone():
-    with page_at(390, 844) as (page, errors):
-        page.locator('#work .filter[data-filter="research"]').focus()
-        for _ in range(6):
-            page.keyboard.press('Tab')
-            if page.evaluate("!!document.activeElement.dataset.case"):
-                break
-        assert page.evaluate("!!document.activeElement.dataset.case")
-        ring = page.evaluate("getComputedStyle(document.activeElement.closest('.work-row')).outlineStyle")
-        assert ring == 'solid', ring
-
-
-def test_cards_fit_320():
-    with page_at(320, 700) as (page, errors):
-        cards = page.locator('#expertise .card')
-        for i in range(cards.count()):
-            ok = cards.nth(i).evaluate('c => { const r = c.getBoundingClientRect(); return [...c.querySelectorAll("*")].every(e => e.getBoundingClientRect().right <= r.right + 1); }')
-            assert ok, i
+def test_entry_focus_ring():
+    for w in (1440, 390):
+        with page_at(w, 844) as (page, errors):
+            page.locator('#work .filter[data-filter="research"]').focus()
+            for _ in range(6):
+                page.keyboard.press('Tab')
+                if page.evaluate("!!document.activeElement.dataset.case"):
+                    break
+            assert page.evaluate("!!document.activeElement.dataset.case")
+            ring = page.evaluate("getComputedStyle(document.activeElement.closest('.entry')).outlineStyle")
+            assert ring == 'solid', (w, ring)
 
 
 # ---------------------------------------------------------------- runner

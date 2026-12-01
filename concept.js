@@ -45,6 +45,32 @@
     root.classList.add('dialog-open');
   }));
   document.querySelector('.dialog-close').addEventListener('click', () => dialog.close());
+  const copyButton = document.querySelector('[data-copy]');
+  const copyStatus = document.getElementById('copy-status');
+  if (copyButton && copyStatus) {
+    const idle = copyStatus.textContent;
+    let timer;
+    const fallbackCopy = text => {
+      const field = document.createElement('textarea');
+      field.value = text;
+      field.setAttribute('readonly', '');
+      field.style.position = 'fixed';
+      field.style.opacity = '0';
+      document.body.append(field);
+      field.select();
+      const ok = document.execCommand('copy');
+      field.remove();
+      return ok;
+    };
+    copyButton.addEventListener('click', async () => {
+      const text = copyButton.dataset.copy;
+      let ok = false;
+      try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { ok = fallbackCopy(text); }
+      copyStatus.textContent = ok ? '메일 주소를 복사했습니다' : `복사하지 못했습니다: ${text}`;
+      clearTimeout(timer);
+      timer = setTimeout(() => { copyStatus.textContent = idle; }, 2500);
+    });
+  }
   dialog.addEventListener('click', event => {
     if (event.target !== dialog) return;
     const rect = dialog.getBoundingClientRect();
